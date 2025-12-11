@@ -13,7 +13,7 @@ struct TrainingCalendarApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            AppCoordinatorView()
         }
     }
 }

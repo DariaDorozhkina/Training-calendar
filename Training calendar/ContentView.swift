@@ -8,16 +8,8 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var appCoordinator = AppCoordinator()
-    
     var body: some View {
-        NavigationStack(path: $appCoordinator.path) {
-            CalendarView()
-                .navigationDestination(for: WorkoutMetadata.self) { workout in
-                    WorkoutDetailView(workout: workout)
-                }
-        }
-        .environmentObject(appCoordinator)
+        AppCoordinatorView()
     }
 }
 

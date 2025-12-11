@@ -30,35 +30,33 @@ struct WorkoutDetailView: View {
     }
     
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    headerSection
-                    infoSection
-                    chartsSection
-                    mapSection
-                    
-                    if let comment = workout.comment, !comment.isEmpty {
-                        commentSection
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .padding()
-                .padding(.top)
-            }
-            .ignoresSafeArea(edges: .top)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Готово") {
-                        dismiss()
-                    }
+        ScrollView {
+            VStack(spacing: 20) {
+                headerSection
+                infoSection
+                chartsSection
+                mapSection
+                
+                if let comment = workout.comment, !comment.isEmpty {
+                    commentSection
                 }
             }
-            .onAppear {
-                loadDiagramData()
-                setupMap()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .padding()
+            .padding(.top)
+        }
+        .ignoresSafeArea(edges: .top)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("Готово") {
+                    dismiss()
+                }
             }
+        }
+        .onAppear {
+            loadDiagramData()
+            setupMap()
         }
     }
     

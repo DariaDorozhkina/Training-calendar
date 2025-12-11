@@ -8,20 +8,40 @@
 import SwiftUI
 import Combine
 
-class AppCoordinator: ObservableObject {
-    @Published var path = NavigationPath()
+/// Основной координатор отвечает за построение навигационного стека.
+final class AppCoordinator: ObservableObject {
+    @Published var path: [AppRoute] = []
+    @Published var presentedWorkout: WorkoutMetadata?
     
-    func push<Value>(_ value: Value) where Value: Hashable {
-        path.append(value)
+    func showWorkoutDetail(_ workout: WorkoutMetadata) {
+        path.append(.workoutDetail(workout))
+    }
+    
+    func presentWorkoutDetail(_ workout: WorkoutMetadata) {
+        presentedWorkout = workout
     }
     
     func pop() {
+        guard !path.isEmpty else { return }
         path.removeLast()
     }
     
     func popToRoot() {
-        path.removeLast(path.count)
+        path.removeAll()
     }
+    
+    @ViewBuilder
+    func destination(for route: AppRoute) -> some View {
+        switch route {
+        case .workoutDetail(let workout):
+            WorkoutDetailView(workout: workout)
+        }
+    }
+}
+
+/// Маршруты приложения.
+enum AppRoute: Hashable {
+    case workoutDetail(WorkoutMetadata)
 }
 
 struct AppCoordinatorView: View {
@@ -30,9 +50,13 @@ struct AppCoordinatorView: View {
     var body: some View {
         NavigationStack(path: $coordinator.path) {
             CalendarView()
-                .navigationDestination(for: String.self) { value in
-                    EmptyView()
+                .navigationDestination(for: AppRoute.self) { route in
+                    coordinator.destination(for: route)
                 }
+        }
+        .sheet(item: $coordinator.presentedWorkout) { workout in
+            WorkoutDetailView(workout: workout)
+                .presentationDragIndicator(.visible)
         }
         .environmentObject(coordinator)
     }

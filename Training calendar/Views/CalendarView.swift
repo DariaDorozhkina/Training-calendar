@@ -8,27 +8,20 @@
 import SwiftUI
 
 struct CalendarView: View {
+    @EnvironmentObject private var coordinator: AppCoordinator
     @StateObject private var viewModel = CalendarViewModel()
-    @State private var showingWorkoutDetail = false
-    @State private var selectedWorkout: WorkoutMetadata?
     
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                headerView
-                weekdaysView
-                calendarGridView
-                    .padding(.vertical, 8)
-                workoutListView
-                Spacer()
-            }
-            .navigationTitle("Календарь тренировок")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheet(item: $selectedWorkout) { workout in
-                WorkoutDetailView(workout: workout)
-                    .presentationDragIndicator(.visible)
-            }
+        VStack(spacing: 0) {
+            headerView
+            weekdaysView
+            calendarGridView
+                .padding(.vertical, 8)
+            workoutListView
+            Spacer()
         }
+        .navigationTitle("Календарь тренировок")
+        .navigationBarTitleDisplayMode(.inline)
     }
     
     private var headerView: some View {
@@ -110,9 +103,9 @@ struct CalendarView: View {
                 List(viewModel.workoutsForSelectedDate) { workout in
                     WorkoutRow(
                         workout: workout,
-                        color: viewModel.getWorkoutColor(for: workout.date) ?? .blue
+                        color: viewModel.getWorkoutColor(for: workout.date)
                     ) {
-                        selectedWorkout = workout
+                        coordinator.presentWorkoutDetail(workout)
                     }
                 }
                 .listStyle(.plain)
