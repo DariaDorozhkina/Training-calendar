@@ -101,4 +101,3 @@ enum WorkoutActivityType: String {
         }
     }
 }
-

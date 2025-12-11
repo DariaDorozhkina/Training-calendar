@@ -26,6 +26,8 @@ struct CalendarView: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $selectedWorkout) { workout in
                 WorkoutDetailView(workout: workout)
+                    .presentationDetents([.fraction(0.9)])
+                    .presentationDragIndicator(.visible)
             }
         }
     }
@@ -107,8 +109,10 @@ struct CalendarView: View {
                 .frame(maxWidth: .infinity, minHeight: 150)
             } else {
                 List(viewModel.workoutsForSelectedDate) { workout in
-                    WorkoutRow(workout: workout, color: viewModel.getWorkoutColor(for: workout.date) ?? .blue)
-                        .onTapGesture {
+                    WorkoutRow(
+                            workout: workout,
+                            color: viewModel.getWorkoutColor(for: workout.date) ?? .blue
+                        ) {
                             selectedWorkout = workout
                         }
                 }
@@ -123,74 +127,5 @@ struct CalendarView: View {
         formatter.dateFormat = "d MMMM"
         formatter.locale = Locale(identifier: "ru_RU")
         return formatter.string(from: viewModel.selectedDate)
-    }
-}
-
-struct DayCell: View {
-    let date: Date
-    let isToday: Bool
-    let isSelected: Bool
-    let hasWorkout: Bool
-    let workoutColor: Color?
-    
-    private var dayNumber: Int {
-        Calendar.current.component(.day, from: date)
-    }
-    
-    var body: some View {
-        VStack(spacing: 4) {
-            ZStack {
-                Circle()
-                    .fill(isSelected ? Color.blue : (isToday ? Color.blue.opacity(0.1) : Color.clear))
-                    .frame(width: 36, height: 36)
-                
-                Text("\(dayNumber)")
-                    .font(.system(size: 16, weight: isSelected ? .semibold : .regular))
-                    .foregroundColor(isSelected ? .white : (isToday ? .blue : .primary))
-            }
-            
-            Circle()
-                .fill(hasWorkout ? workoutColor ?? .blue : .clear)
-                .frame(width: 6, height: 6)
-        }
-        .frame(height: 50)
-    }
-}
-
-struct WorkoutRow: View {
-    let workout: WorkoutMetadata
-    let color: Color
-    
-    var body: some View {
-        HStack(spacing: 12) {
-            Circle()
-                .fill(color)
-                .frame(width: 40, height: 40)
-                .overlay(
-                    Image(systemName: workout.activityType?.icon ?? "figure.walk")
-                        .foregroundColor(.white)
-                        .font(.system(size: 18))
-                )
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(workout.workoutActivityType)
-                    .font(.headline)
-                
-                Text(workout.formattedTime)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-            }
-            
-            Spacer()
-            
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(workout.distanceInKm)
-                    .font(.subheadline.bold())
-                Text(workout.durationInMinutes)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-        }
-        .padding(.vertical, 4)
     }
 }
