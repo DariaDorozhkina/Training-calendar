@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import SwiftUI
 
 class CalendarViewModel: ObservableObject {
     @Published var currentDate = Date()
@@ -65,9 +66,18 @@ class CalendarViewModel: ObservableObject {
         return daysWithWorkouts.contains(dateString)
     }
     
-    func getWorkoutColor(for date: Date) -> String? {
+    func getWorkoutColor(for date: Date) -> Color {
         let workouts = apiService.getWorkoutsForDate(date)
-        return workouts.first?.activityType?.color
+        guard let firstWorkout = workouts.first else { return .blue }
+        
+        switch firstWorkout.workoutActivityType {
+        case "Walking/Running": return .blue
+        case "Yoga": return .purple
+        case "Water": return .cyan
+        case "Cycling": return .green
+        case "Strength": return .orange
+        default: return .blue
+        }
     }
     
     var monthYearString: String {

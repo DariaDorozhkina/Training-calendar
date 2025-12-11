@@ -14,20 +14,14 @@ struct CalendarView: View {
     
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                // Заголовок с навигацией по месяцам
-                headerView
-                
-                // Дни недели
-                weekdaysView
-                
-                // Календарь
-                calendarGridView
-                    .padding(.vertical, 8)
-                
-                // Список тренировок выбранного дня
-                workoutListView
-            }
+                VStack(spacing: 0) {
+                    headerView
+                    weekdaysView
+                    calendarGridView
+                        .padding(.vertical, 8)
+                    workoutListView
+                    Spacer()
+                }
             .navigationTitle("Календарь тренировок")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $selectedWorkout) { workout in
@@ -113,7 +107,7 @@ struct CalendarView: View {
                 .frame(maxWidth: .infinity, minHeight: 150)
             } else {
                 List(viewModel.workoutsForSelectedDate) { workout in
-                    WorkoutRow(workout: workout)
+                    WorkoutRow(workout: workout, color: viewModel.getWorkoutColor(for: workout.date) ?? .blue)
                         .onTapGesture {
                             selectedWorkout = workout
                         }
@@ -137,7 +131,7 @@ struct DayCell: View {
     let isToday: Bool
     let isSelected: Bool
     let hasWorkout: Bool
-    let workoutColor: String?
+    let workoutColor: Color?
     
     private var dayNumber: Int {
         Calendar.current.component(.day, from: date)
@@ -155,11 +149,9 @@ struct DayCell: View {
                     .foregroundColor(isSelected ? .white : (isToday ? .blue : .primary))
             }
             
-            if hasWorkout {
-                Circle()
-                    .fill(Color(workoutColor ?? "blue"))
-                    .frame(width: 6, height: 6)
-            }
+            Circle()
+                .fill(hasWorkout ? workoutColor ?? .blue : .clear)
+                .frame(width: 6, height: 6)
         }
         .frame(height: 50)
     }
@@ -167,11 +159,12 @@ struct DayCell: View {
 
 struct WorkoutRow: View {
     let workout: WorkoutMetadata
+    let color: Color
     
     var body: some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(Color(workout.activityType?.color ?? "blue"))
+                .fill(color)
                 .frame(width: 40, height: 40)
                 .overlay(
                     Image(systemName: workout.activityType?.icon ?? "figure.walk")
