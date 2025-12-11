@@ -31,7 +31,6 @@ struct AppCoordinatorView: View {
         NavigationStack(path: $coordinator.path) {
             CalendarView()
                 .navigationDestination(for: String.self) { value in
-                    // Здесь можно добавить другие экраны
                     EmptyView()
                 }
         }

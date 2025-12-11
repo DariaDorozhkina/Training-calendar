@@ -14,19 +14,18 @@ struct CalendarView: View {
     
     var body: some View {
         NavigationStack {
-                VStack(spacing: 0) {
-                    headerView
-                    weekdaysView
-                    calendarGridView
-                        .padding(.vertical, 8)
-                    workoutListView
-                    Spacer()
-                }
+            VStack(spacing: 0) {
+                headerView
+                weekdaysView
+                calendarGridView
+                    .padding(.vertical, 8)
+                workoutListView
+                Spacer()
+            }
             .navigationTitle("Календарь тренировок")
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $selectedWorkout) { workout in
                 WorkoutDetailView(workout: workout)
-                    .presentationDetents([.fraction(0.9)])
                     .presentationDragIndicator(.visible)
             }
         }
@@ -110,11 +109,11 @@ struct CalendarView: View {
             } else {
                 List(viewModel.workoutsForSelectedDate) { workout in
                     WorkoutRow(
-                            workout: workout,
-                            color: viewModel.getWorkoutColor(for: workout.date) ?? .blue
-                        ) {
-                            selectedWorkout = workout
-                        }
+                        workout: workout,
+                        color: viewModel.getWorkoutColor(for: workout.date) ?? .blue
+                    ) {
+                        selectedWorkout = workout
+                    }
                 }
                 .listStyle(.plain)
             }

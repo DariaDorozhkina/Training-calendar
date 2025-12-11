@@ -23,7 +23,6 @@ struct WorkoutDetailView: View {
     
     init(workout: WorkoutMetadata) {
         self.workout = workout
-        // Начальный регион карты
         _mapRegion = State(initialValue: MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: 55.7558, longitude: 37.6173),
             span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
@@ -36,21 +35,18 @@ struct WorkoutDetailView: View {
                 VStack(spacing: 20) {
                     headerSection
                     infoSection
-                    
-                    // Графики
                     chartsSection
-                    
-                    // Карта
                     mapSection
                     
-                    // Комментарий
                     if let comment = workout.comment, !comment.isEmpty {
                         commentSection
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .padding()
+                .padding(.top)
             }
+            .ignoresSafeArea(edges: .top)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -73,7 +69,7 @@ struct WorkoutDetailView: View {
                 .frame(width: 60, height: 60)
                 .overlay(
                     Image(systemName: workout.activityType?.icon ?? "figure.walk")
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                         .font(.system(size: 28))
                 )
             
@@ -116,7 +112,6 @@ struct WorkoutDetailView: View {
     private var chartsSection: some View {
         VStack(spacing: 20) {
             if !diagramData.isEmpty {
-                // Переключатели графиков
                 HStack(spacing: 16) {
                     ChartToggleButton(
                         title: "Пульс",
@@ -134,17 +129,13 @@ struct WorkoutDetailView: View {
                 }
                 .padding(.horizontal)
                 
-                // График пульса
                 if showHeartRateChart {
                     heartRateChart
                 }
-                
-                // График скорости
                 if showSpeedChart {
                     speedChart
                 }
                 
-                // Если не выбран ни один график
                 if !showHeartRateChart && !showSpeedChart {
                     VStack(spacing: 12) {
                         Image(systemName: "chart.line.uptrend.xyaxis")
@@ -272,37 +263,25 @@ struct WorkoutDetailView: View {
                 Map(coordinateRegion: $mapRegion,
                     annotationItems: mapAnnotations) { location in
                     MapAnnotation(coordinate: location.coordinate) {
-                        Image(systemName: "mappin.circle.fill")
+                        Image(systemName: "circle.fill")
                             .foregroundColor(.red)
                             .font(.title2)
                             .overlay(
-                                Image(systemName: workout.activityType?.icon ?? "figure.walk")
+                                Image(systemName: workout.activityType?.icon ?? "circle.fill")
                                     .font(.caption)
                                     .foregroundColor(.white)
                                     .offset(y: 1)
                             )
                     }
                 }
-                .frame(height: 300)
-                .cornerRadius(12)
+                    .frame(height: 300)
+                    .cornerRadius(12)
                 
-                // Легенда карты
-                HStack(spacing: 16) {
-                    Label("Старт", systemImage: "flag.fill")
-                        .font(.caption)
-                        .foregroundColor(.green)
-                    
-                    Label("Финиш", systemImage: "flag.checkered")
-                        .font(.caption)
-                        .foregroundColor(.red)
-                    
-                    Label("Точки", systemImage: "mappin.circle.fill")
-                        .font(.caption)
-                        .foregroundColor(.blue)
-                }
-                .padding(.horizontal)
+                Label("Точки", systemImage: "circle.fill")
+                    .font(.caption)
+                    .foregroundColor(.red)
+                    .padding(.horizontal)
             } else {
-                // Нет данных для карты
                 VStack(spacing: 12) {
                     Image(systemName: "map")
                         .font(.system(size: 40))
@@ -365,18 +344,13 @@ struct WorkoutDetailView: View {
     
     private func setupMap() {
         guard !diagramData.isEmpty else { return }
-        
-        // Фильтруем точки с координатами
         let validPoints = diagramData.filter { point in
             point.latitude != 0 && point.longitude != 0
         }
         
         guard !validPoints.isEmpty else { return }
-        
-        // Создаем аннотации
         var annotations: [WorkoutLocation] = []
         
-        // Стартовая точка
         if let firstPoint = validPoints.first {
             annotations.append(WorkoutLocation(
                 id: "start",
@@ -388,7 +362,6 @@ struct WorkoutDetailView: View {
             ))
         }
         
-        // Финишная точка
         if let lastPoint = validPoints.last, validPoints.count > 1 {
             annotations.append(WorkoutLocation(
                 id: "finish",
@@ -400,7 +373,6 @@ struct WorkoutDetailView: View {
             ))
         }
         
-        // Промежуточные точки (каждую 3-ю для наглядности)
         for (index, point) in validPoints.enumerated() {
             if index % 3 == 0 && index != 0 && index != validPoints.count - 1 {
                 annotations.append(WorkoutLocation(
@@ -416,7 +388,6 @@ struct WorkoutDetailView: View {
         
         self.mapAnnotations = annotations
         
-        // Вычисляем регион для отображения всех точек
         updateMapRegion(for: validPoints)
     }
     
@@ -445,7 +416,6 @@ struct WorkoutDetailView: View {
             longitudeDelta: (maxLon - minLon) * 1.5
         )
         
-        // Минимальный спан для случаев, когда все точки близко
         let minSpan = 0.01
         self.mapRegion = MKCoordinateRegion(
             center: center,
@@ -456,5 +426,3 @@ struct WorkoutDetailView: View {
         )
     }
 }
-
-// Note: Removed duplicate extension for WorkoutMetadata.activityType
