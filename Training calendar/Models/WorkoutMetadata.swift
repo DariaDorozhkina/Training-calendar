@@ -6,9 +6,11 @@
 //
 
 import Foundation
+import SwiftUI
 
 struct WorkoutMetadata: Identifiable, Decodable, Hashable {
-    let id = UUID()
+    /// Stable identifier based on backend key to avoid random UUID churn.
+    var id: String { workoutKey }
     let workoutKey: String
     let workoutActivityType: String
     let workoutStartDate: String
@@ -55,6 +57,33 @@ struct WorkoutMetadata: Identifiable, Decodable, Hashable {
     var activityType: WorkoutActivityType? {
         return WorkoutActivityType(rawValue: workoutActivityType)
     }
+    
+    // MARK: - Equatable / Hashable manual to stay stable on key
+    static func == (lhs: WorkoutMetadata, rhs: WorkoutMetadata) -> Bool {
+        lhs.workoutKey == rhs.workoutKey
+        && lhs.workoutActivityType == rhs.workoutActivityType
+        && lhs.workoutStartDate == rhs.workoutStartDate
+        && lhs.distance == rhs.distance
+        && lhs.duration == rhs.duration
+        && lhs.comment == rhs.comment
+        && lhs.maxLayer == rhs.maxLayer
+        && lhs.maxSubLayer == rhs.maxSubLayer
+        && lhs.avg_humidity == rhs.avg_humidity
+        && lhs.avg_temp == rhs.avg_temp
+    }
+    
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(workoutKey)
+        hasher.combine(workoutActivityType)
+        hasher.combine(workoutStartDate)
+        hasher.combine(distance)
+        hasher.combine(duration)
+        hasher.combine(comment)
+        hasher.combine(maxLayer)
+        hasher.combine(maxSubLayer)
+        hasher.combine(avg_humidity)
+        hasher.combine(avg_temp)
+    }
 }
 
 struct DiagramDataPoint: Decodable {
@@ -81,13 +110,13 @@ enum WorkoutActivityType: String {
     case cycling = "Cycling"
     case strength = "Strength"
     
-    var color: String {
+    var color: Color {
         switch self {
-        case .walkingRunning: return "blue"
-        case .yoga: return "purple"
-        case .water: return "cyan"
-        case .cycling: return "green"
-        case .strength: return "orange"
+        case .walkingRunning: return .blue
+        case .yoga: return .purple
+        case .water: return .cyan
+        case .cycling: return .green
+        case .strength: return .orange
         }
     }
     

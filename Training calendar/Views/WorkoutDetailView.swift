@@ -17,12 +17,13 @@ struct WorkoutDetailView: View {
     @State private var mapPolyline: MKPolyline?
     @State private var showSpeedChart = false
     @State private var showHeartRateChart = false
-    @Environment(\.dismiss) private var dismiss
     
     private let apiService = MockAPIService.shared
+    let dismissAction: () -> Void
     
-    init(workout: WorkoutMetadata) {
+    init(workout: WorkoutMetadata, dismissAction: @escaping () -> Void) {
         self.workout = workout
+        self.dismissAction = dismissAction
         _mapRegion = State(initialValue: MKCoordinateRegion(
             center: CLLocationCoordinate2D(latitude: 55.7558, longitude: 37.6173),
             span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
@@ -45,12 +46,11 @@ struct WorkoutDetailView: View {
             .padding()
             .padding(.top)
         }
-        .ignoresSafeArea(edges: .top)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button("Готово") {
-                    dismiss()
+                    dismissAction()
                 }
             }
         }
@@ -63,7 +63,7 @@ struct WorkoutDetailView: View {
     private var headerSection: some View {
         VStack(spacing: 12) {
             Circle()
-                .fill(Color(workout.activityType?.color ?? "blue"))
+                .fill(workout.activityType?.color ?? .blue)
                 .frame(width: 60, height: 60)
                 .overlay(
                     Image(systemName: workout.activityType?.icon ?? "figure.walk")

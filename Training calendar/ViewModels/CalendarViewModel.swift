@@ -10,16 +10,26 @@ import Combine
 import SwiftUI
 
 class CalendarViewModel: ObservableObject {
-    @Published var currentDate = Date()
-    @Published var selectedDate = Date()
+    @Published var currentDate: Date
+    @Published var selectedDate: Date
     @Published var workoutsForSelectedDate: [WorkoutMetadata] = []
     @Published var daysWithWorkouts: Set<String> = []
     
-    private let apiService = MockAPIService.shared
+    private var coordinator: AppCoordinator
     
-    init() {
+    private let apiService: WorkoutAPIService
+    
+    init(apiService: WorkoutAPIService = MockAPIService.shared, currentDate: Date = Date(), coordinator: AppCoordinator) {
+        self.apiService = apiService
+        self.currentDate = currentDate
+        self.selectedDate = currentDate
+        self.coordinator = coordinator
         loadWorkouts()
         updateWorkoutsForSelectedDate()
+    }
+    
+    func showWorkoutDetail(_ workout: WorkoutMetadata) {
+        coordinator.showWorkoutDetail(workout)
     }
     
     private func loadWorkouts() {

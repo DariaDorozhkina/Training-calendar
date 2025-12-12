@@ -8,15 +8,18 @@
 import SwiftUI
 
 struct CalendarView: View {
-    @EnvironmentObject private var coordinator: AppCoordinator
-    @StateObject private var viewModel = CalendarViewModel()
+    @StateObject private var viewModel: CalendarViewModel
+    
+    init(coordinator: AppCoordinator) {
+        self._viewModel = StateObject(wrappedValue: CalendarViewModel(coordinator: coordinator))
+    }
     
     var body: some View {
         VStack(spacing: 0) {
             headerView
             weekdaysView
             calendarGridView
-                .padding(.vertical, 8)
+                .padding(.vertical, 16)
             workoutListView
             Spacer()
         }
@@ -105,7 +108,7 @@ struct CalendarView: View {
                         workout: workout,
                         color: viewModel.getWorkoutColor(for: workout.date)
                     ) {
-                        coordinator.presentWorkoutDetail(workout)
+                        viewModel.showWorkoutDetail(workout)
                     }
                 }
                 .listStyle(.plain)

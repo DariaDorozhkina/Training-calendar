@@ -7,7 +7,12 @@
 
 import Foundation
 
-class MockAPIService {
+protocol WorkoutAPIService {
+    func fetchWorkouts() -> [Workout]
+    func getWorkoutsForDate(_ date: Date) -> [WorkoutMetadata]
+}
+
+class MockAPIService: WorkoutAPIService {
     static let shared = MockAPIService()
     
     private init() {}
